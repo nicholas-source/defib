@@ -45,6 +45,36 @@
    "name": "Broken",
    "run": "run t2",
    "role": "broken"
+  },
+  "0xa4c7bddba75955c915fc38753037e82c32d240b2": {
+   "name": "Outside contract",
+   "run": "not ours",
+   "role": "outside"
+  },
+  "0x64e11bade4132ff383539ea3472c0afc6e2531ab": {
+   "name": "Outside contract",
+   "run": "not ours",
+   "role": "outside"
+  },
+  "0xc5f7bcdc23679eae68d3143d1bc804fd7856b539": {
+   "name": "Outside contract",
+   "run": "not ours",
+   "role": "outside"
+  },
+  "0x3452ad797be89f17111fe080244d1f86315d1921": {
+   "name": "Outside contract",
+   "run": "not ours",
+   "role": "outside"
+  },
+  "0x2dc27b33943c909e41136426616b2c5567e3faab": {
+   "name": "Outside contract",
+   "run": "not ours",
+   "role": "outside"
+  },
+  "0x9189e59810b25ec585578f44dff5f11194fb646e": {
+   "name": "Outside contract",
+   "run": "not ours",
+   "role": "outside"
   }
  },
  "report": {

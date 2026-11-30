@@ -26,7 +26,11 @@ export async function census(hours = 24): Promise<Census> {
   let blackouts = 0;
   let reverts = 0;
   // Defib's own demo patients are left out, so every number here is about other people's contracts.
-  const ours = new Set(Object.keys(manifest.patients));
+  const ours = new Set(
+    Object.entries(manifest.patients as Record<string, { role: string }>)
+      .filter(([, m]) => m.role !== "outside")
+      .map(([a]) => a),
+  );
   for (const l of logs) {
     const who = topicAddr(l.topics[1]);
     if (ours.has(who)) continue;

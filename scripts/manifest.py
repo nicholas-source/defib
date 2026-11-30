@@ -25,6 +25,13 @@ for path in sorted(glob.glob("deployments/trio-*.json")):
         if role in t:
             patients[t[role].lower()] = {"name": name, "run": f"run {tag}", "role": role}
 
+# contracts deployed by other builders that Defib was asked to watch
+try:
+    for addr in json.load(open("deployments/strangers.json")):
+        patients.setdefault(addr.lower(), {"name": "Outside contract", "run": "not ours", "role": "outside"})
+except FileNotFoundError:
+    pass
+
 manifest = {
     "defib": dep["Defib"],
     "defibBlock": block_of(dep["Defib_tx"], LASNA),

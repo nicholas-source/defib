@@ -55,6 +55,7 @@ export type Ward = {
   windowStart: number;
   defib: { address: string; balance: string; block: number };
   pager: { address: string; pages: number };
+  lastPing: { tx: string; time: number } | null;
   patients: PatientView[];
   incidents: Incident[];
 };
@@ -79,7 +80,7 @@ export async function loadWard(): Promise<Ward> {
   const windowStart = Math.max(head - WINDOW, Math.min(...[...admitted.values(), head]));
   const padded = addrs.map(pad);
 
-  const [sysByT1, cbReqs, balanceHex, headBlock, pages, ledgers] = await Promise.all([
+  const [sysByT1, cbReqs, balanceHex, headBlock, pages, ledgers, lastPing] = await Promise.all([
     addrs.length
       ? getLogs(LASNA_RPC, Math.max(from, head - 200_000), head, {
           address: SYSTEM,
@@ -93,6 +94,7 @@ export async function loadWard(): Promise<Ward> {
     rpc<{ timestamp: string }>(LASNA_RPC, "eth_getBlockByNumber", ["0x" + head.toString(16), false]),
     loadPages(),
     Promise.all(addrs.map((a) => ledger(LASNA_RPC, SYSTEM, a))),
+    loadLastPing(),
   ]);
 
   // Logs from OR-topic queries can arrive without blockTimestamp; fetch those blocks once.
@@ -177,9 +179,22 @@ export async function loadWard(): Promise<Ward> {
     windowStart,
     defib: { address: manifest.defib, balance: BigInt(balanceHex).toString(), block: manifest.defibBlock },
     pager: { address: manifest.pager, pages: pages.size },
+    lastPing,
     patients,
     incidents,
   };
+}
+
+/** The most recent ping the scheduled pinger sent on Ethereum Sepolia (last ~2 hours). */
+async function loadLastPing() {
+  try {
+    const head = await blockNumber(SEPOLIA_RPC);
+    const logs = await getLogs(SEPOLIA_RPC, head - 600, head, { address: manifest.pingSource });
+    const last = logs.at(-1);
+    return last ? { tx: last.transactionHash, time: parseInt(last.blockTimestamp ?? "0x0", 16) } : null;
+  } catch {
+    return null;
+  }
 }
 
 async function loadPages() {

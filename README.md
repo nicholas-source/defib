@@ -6,7 +6,7 @@
 
 ![Defib dashboard: rhythm strips for each watched reactive contract, with FUND, ESCALATE and HOLD tags](docs/cover.png)
 
-Reactive contracts pay for every reaction. When the money runs out, the system contract blacklists them and they stop, silently. On Lasna that happened to **33 contracts in the 24 hours** before 30 November 2026, 09:30 UTC. The fix everyone reaches for is an auto-refill. But in the same day, **7 of those contracts had been reverting**: a refill would only have paid for more reverts.
+Reactive contracts pay for every reaction. When the money runs out, the system contract blacklists them and they stop, silently. On Lasna, **29 other builders' contracts went dark in the 24 hours before 30 November 2026, 10:30 UTC**, and **5 of them had been reverting**, so a refill would only have paid for more reverts. The fix everyone reaches for is an auto-refill, the approach of Reactivate (2nd place, BUIDL with REACT 2025). **Reactivate refills. Defib decides whether to.**
 
 Defib is a reactive contract that watches other reactive contracts through the network's own accounting events. In the reactive transaction that follows a blackout, it decides:
 
@@ -17,6 +17,8 @@ Defib is a reactive contract that watches other reactive contracts through the n
 | **HOLD** | The patient reverted since it was last funded | Pays nothing |
 
 Every decision is then paged to Ethereum Sepolia through a callback. The neural network that makes the FUND-or-ESCALATE call runs inside `react()`. It was trained on every blackout on Lasna since the Omni upgrade.
+
+**What the network adds over the rule.** On contracts held out of training, "hold if it reverted" alone stops 34 of 62 wasted top-ups. With the network deciding the revert-free cases, Defib stops or limits 48. The cost: 19 working contracts get a test dose instead of a full one, and they are still revived. You can see it live: the Silent patients never reverted, so the rule alone would have paid each of them about 0.205 lREACT. The network rated them risky, so Defib paid about 0.055 ([incident](https://defib-reactive.vercel.app/incident/0xd9e07579c49af5b1f52d6e2e69e07c33debf2a92b29d78f04a47df1b18d4e6d1)).
 
 This only works on Reactive Network. Defib's inputs are the system contract's own `BlacklistContract`, `WhitelistContract`, `ReactiveContractReverted` and `CallbackRequest` events. Its action is the system contract's `depositTo`. Remove those, and there is nothing to watch and no way to act.
 
@@ -30,7 +32,7 @@ Everything below is live on Reactive Lasna (chain 5318007) and Ethereum Sepolia 
 | DefibPager (incident log) | Ethereum Sepolia | [`0x3E684DFA2C849CF4385C964004F5F7Dae95E96af`](https://sepolia.etherscan.io/address/0x3E684DFA2C849CF4385C964004F5F7Dae95E96af) |
 | PingSource (demo origin) | Ethereum Sepolia | [`0x95AaFd5bF151996E12c84DCb2a01D427AFACb8AC`](https://sepolia.etherscan.io/address/0x95AaFd5bF151996E12c84DCb2a01D427AFACb8AC) |
 
-All addresses and setup transactions are in [`deployments/`](deployments/).
+All addresses and setup transactions are in [`deployments/`](deployments/). Sources are verified: Defib and the patients on Sourcify (Lasna), the pager, ping source and sinks on Blockscout (Sepolia).
 
 ### The full loop, three times
 
@@ -123,6 +125,10 @@ The site's [**Check a contract**](https://defib-reactive.vercel.app/check) page 
 
 Try `0x35c0c5fc4c4b4c09848d73def2119fd09d882d16`, a stranger's contract that reverted and then went dark: Defib says HOLD, and Reactive MCP independently reports it as `IN_DEBT_BLOCKED`.
 
+## Keeping it alive through judging
+
+A scheduled function on Vercel ([`web/app/api/pulse/route.ts`](web/app/api/pulse/route.ts), every 30 minutes) sends one ping on Ethereum Sepolia to the Heartbeat and Silent patients of run t2. Their reserves run down, they go dark, and Defib decides again on its own. The function has no public URL; only Vercel's scheduler can call it. It signs with a dedicated wallet that holds a little Sepolia ETH and can do nothing else; the key is an encrypted environment variable. The ward shows the last ping and links to it. [`.github/workflows/pinger.yml`](.github/workflows/pinger.yml) sends the same pings on demand.
+
 ## Run it
 
 ```bash
@@ -147,7 +153,7 @@ Testnet lREACT comes from Reactive's faucet: send Sepolia ETH to `0x9b9BB25f1A81
 ## Limits
 
 - **Testnet only.** Lasna and Ethereum Sepolia. Not deployed on Reactive mainnet. Not audited.
-- **The demo patients are ours.** Defib watches contracts its owner admits. It works on any reactive contract, because `depositTo` needs no cooperation from the target, but nobody else has admitted a contract yet. The census and the check form read the whole testnet.
+- **Most patients are ours.** Defib watches contracts its owner admits. Because `depositTo` needs no cooperation from the target, it also watches six contracts deployed by other builders on Lasna, with a budget of 0.5 lREACT each ([`deployments/strangers.json`](deployments/strangers.json)). Until one of them goes dark, the recorded decisions are about our own demo patients.
 - **The network is modest.** Among contracts that never reverted, it ranks wasted top-ups at AUC 0.80 out of sample, barely above the best single signal (0.79, callbacks). Most of Defib's value comes from the revert rule. The network's job is to combine weaker signals into one number the contract can act on, and a wrong call costs a smaller dose, not a dead contract.
 - **The labels are inferred from events.** A contract that does useful work without ever sending a callback can look wasted. On Lasna that is a minority, but it is not zero.
 - **Destination-side debt is not handled.** Defib revives reactive contracts on Lasna. A callback contract that owes the callback proxy on its destination chain is outside its reach today.

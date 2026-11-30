@@ -64,6 +64,19 @@ export function Live({ initial = null }: { initial?: Ward | null }) {
             <span>
               watching <span className="mono">{ward.patients.length}</span>
             </span>
+            <span>
+              {ward.lastPing ? (
+                <>
+                  pinger: last ping{" "}
+                  <a href={SEPOLIA_TX(ward.lastPing.tx)} target="_blank" rel="noreferrer">
+                    {now ? ago(nowS - ward.lastPing.time) : "recently"}
+                  </a>
+                  , every 30 min
+                </>
+              ) : (
+                "pinger: no ping in the last 2 hours"
+              )}
+            </span>
           </>
         ) : (
           <span>Connecting to Lasna…</span>

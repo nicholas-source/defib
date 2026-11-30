@@ -395,3 +395,54 @@
     font-size: 0.92rem;
   }
 }
+
+/* network share */
+
+.share {
+  margin-top: 2.25rem;
+  max-width: 62rem;
+}
+
+.h3 {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+.share strong {
+  color: var(--ink);
+}
+
+.shareList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.shareList li {
+  display: grid;
+  grid-template-columns: 12rem 14rem 1fr;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.92rem;
+  align-items: baseline;
+}
+
+.shareList a {
+  font-weight: 600;
+}
+
+.shareList a span {
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+@media (max-width: 760px) {
+  .shareList li {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+}
