@@ -1,5 +1,8 @@
-name: Pinger
+name: Pinger (manual)
 
+# The live schedule runs on Vercel (web/app/api/pulse, every 30 min): GitHub's cron proved unreliable
+# on this repository. This workflow sends the same pings on demand.
+#
 # Keeps Defib's demo patients doing real work, so the ward shows live heartbeats, blackouts and
 # decisions through judging instead of a frozen record. Every 30 minutes it sends one ping on
 # Ethereum Sepolia to the Heartbeat and Silent patients of run t2. Their reactions run on Reactive
@@ -9,8 +12,6 @@ name: Pinger
 # repository secret. It is never printed, and workflows from forks cannot read it.
 
 on:
-  schedule:
-    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 concurrency:
