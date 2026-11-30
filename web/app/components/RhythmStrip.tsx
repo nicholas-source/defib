@@ -5,7 +5,7 @@ const W = 1000;
 const H = 72;
 const BASE = 44;
 const SPIKE = 9;
-const EVENTS_SPAN = 0.88; // events use the first 82% of the strip; the rest is the quiet stretch to "now"
+const EVENTS_SPAN = 0.78; // events use the first 82% of the strip; the rest is the quiet stretch to "now"
 
 type Seg = { d: string; alarm: boolean };
 
@@ -24,19 +24,28 @@ function quiet(seconds: number) {
  * its real length, ending at "now".
  */
 export function RhythmStrip({ beats, dark, now, label }: { beats: Beat[]; dark: boolean; now: number; label: string }) {
-  // pass 1: advances between events (log-compressed); spikes keep a fixed width
+  // pass 1: advances. Same-block events take no width unless they are drawn (beats, reverts), so a
+  // decision sits exactly where the patient was whitelisted, and a one-block blackout stays short.
   const adv: number[] = [];
+  const drawn = (k: Beat["kind"]) => k === "beat" || k === "revert";
   let fixed = 0;
   let prev = beats[0]?.block ?? 0;
+  let darkOpen = false;
+  const darkAdv: boolean[] = [];
   for (const b of beats) {
     const gap = b.block - prev;
     prev = b.block;
-    adv.push(gap === 0 ? 4 : 8 + Math.log2(gap + 1) * 5);
-    fixed += b.kind === "beat" ? SPIKE : b.kind === "revert" ? 6 : b.kind === "verdict" ? 4 : 0;
+    adv.push(gap === 0 ? (drawn(b.kind) ? 5 : 0) : 10 + Math.log2(gap + 1) * 4);
+    darkAdv.push(darkOpen && gap > 0);
+    if (b.kind === "dark") darkOpen = true;
+    if (b.kind === "revived") darkOpen = false;
+    fixed += b.kind === "beat" ? SPIKE : b.kind === "revert" ? 6 : 0;
   }
   const target = W * EVENTS_SPAN - 16;
-  const sum = adv.reduce((a, b) => a + b, 0) || 1;
-  const k = Math.max(0.3, Math.min(60, (target - fixed) / sum));
+  // stretch quiet gaps a little to use the strip, but never the dark runs, and never more than 3x
+  const stretchable = adv.reduce((a, v, i) => a + (darkAdv[i] ? 0 : v), 0) || 1;
+  const fixedDark = adv.reduce((a, v, i) => a + (darkAdv[i] ? v : 0), 0);
+  const k = Math.max(0.5, Math.min(3, (target - fixed - fixedDark) / stretchable));
 
   // pass 2: draw
   const segs: Seg[] = [];
@@ -51,7 +60,7 @@ export function RhythmStrip({ beats, dark, now, label }: { beats: Beat[]; dark: 
     alarm = next;
   };
   beats.forEach((b, i) => {
-    x += adv[i] * k;
+    x += adv[i] * (darkAdv[i] ? 1 : k);
     d += ` L${x} ${BASE}`;
     if (b.kind === "beat") {
       flush(false);
@@ -69,11 +78,10 @@ export function RhythmStrip({ beats, dark, now, label }: { beats: Beat[]; dark: 
       flush(false);
     } else if (b.kind === "verdict" && b.verdict) {
       marks.push({ x, verdict: b.verdict });
-      x += 4;
     }
   });
   flush(dark);
-  const breakAt = Math.max(x + 18, W * EVENTS_SPAN + 8);
+  const breakAt = Math.min(W - 90, x + 34);
   d += ` L${breakAt - 6} ${BASE}`;
   segs.push({ d, alarm });
   const tail = { d: `M${breakAt + 6} ${BASE} L${W - 12} ${BASE}`, alarm: dark };

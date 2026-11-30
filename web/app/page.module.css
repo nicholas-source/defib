@@ -51,12 +51,15 @@
   height: 0.5rem;
   border-radius: 50%;
   background: var(--fund);
-  animation: blink 2s ease-in-out infinite;
+  animation: ring 1.6s ease-out infinite;
 }
 
-@keyframes blink {
-  50% {
-    opacity: 0.25;
+@keyframes ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(46 125 79 / 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 7px transparent;
   }
 }
 

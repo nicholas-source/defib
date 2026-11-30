@@ -19,7 +19,8 @@ export type Replay = {
   defibTx: string;
 };
 
-const ORDER: Verdict[] = ["FUND", "ESCALATE", "HOLD"];
+// HOLD first: refusing to pay is what sets Defib apart from an auto-refill
+const ORDER: Verdict[] = ["HOLD", "FUND", "ESCALATE"];
 
 /** The latest run's incidents as replayable timelines, built only from recorded chain events. */
 export function replaysFrom(ward: Ward): Replay[] {

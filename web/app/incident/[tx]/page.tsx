@@ -101,7 +101,8 @@ async function Trace({ params }: { params: Promise<{ tx: string }> }) {
               <ScoreAxis score={i.score} threshold={threshold} />
               <p className={styles.rule}>
                 Network score <span className="mono">{i.score >= 0 ? "+" : ""}{i.score.toFixed(2)}</span> against the escalate threshold{" "}
-                <span className="mono">{threshold.toFixed(2)}</span>: {i.verdict === "FUND" ? "below it, full dose" : "above it, test dose"}.{" "}
+                <span className="mono">{threshold.toFixed(2)}</span>: {i.verdict === "FUND" ? "below it, full dose" : "above it, test dose"}, a
+                margin of <span className="mono">{Math.abs(i.score - threshold).toFixed(2)}</span>.{" "}
                 depositTo paid <span className="mono">{react(i.paid)}</span> lREACT and the system contract whitelisted the patient in the same
                 transaction.
               </p>

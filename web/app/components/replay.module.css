@@ -259,8 +259,8 @@
 
 .tag {
   position: absolute;
-  transform-origin: left center;
-  margin-left: 8px;
+  transform-origin: right center;
+  translate: calc(-100% - 10px) 0;
   pointer-events: none;
 }
 
@@ -324,7 +324,7 @@
 }
 
 .ghost {
-  opacity: 0.3;
+  opacity: 0.42;
 }
 
 .clock {
@@ -359,4 +359,37 @@
   margin: 0.5rem 0 0;
   font-size: 0.75rem;
   color: var(--ink-3);
+}
+
+.revertNote {
+  position: absolute;
+  font: 600 0.75rem var(--font-mono);
+  color: var(--alarm);
+  white-space: nowrap;
+  background: #fffafa;
+  padding: 0 3px;
+}
+
+.scale {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  font: 500 0.6875rem var(--font-mono);
+  color: var(--ink-2);
+}
+
+@media (max-width: 640px) {
+  .lane {
+    display: flex;
+    gap: 0.3rem;
+    transform: translateY(-14px);
+    background: #fffafa;
+    padding: 0 3px;
+  }
+
+  .callout,
+  .revived,
+  .revertNote {
+    font-size: 0.6875rem;
+  }
 }

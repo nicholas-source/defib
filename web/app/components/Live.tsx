@@ -14,7 +14,7 @@ export function Live({ initial = null }: { initial?: Ward | null }) {
   const [ward, setWard] = useState<Ward | null>(initial);
   const [census, setCensus] = useState<Census | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [now, setNow] = useState(0); // ticks after mount: Date.now() must not run during prerender
+  const [now, setNow] = useState(() => (initial ? initial.headTime * 1000 : 0)); // seeded from the snapshot; Date.now() only after mount
 
   useEffect(() => {
     let alive = true;

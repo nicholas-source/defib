@@ -16,7 +16,8 @@ const PATIENT_Y = TOP + 36;
 const DEFIB_Y = TOP + LANE + 30;
 const PAGER_Y = TOP + LANE * 2 + 30;
 const H = TOP + LANE * 3 + 6;
-const X0 = 120; // lane labels sit left of this
+const X0_WIDE = 120; // lane labels sit left of this on wide screens; on phones they sit above the lanes
+const X0_NARROW = 24;
 const SLOW = 0.25; // playback rate across the blackout-to-decision second
 
 const DETAIL: Record<R["verdict"], (r: R) => string> = {
@@ -26,7 +27,7 @@ const DETAIL: Record<R["verdict"], (r: R) => string> = {
 };
 
 /** Lay out a replay on its own time axis. Events in the same second are spaced a little so each spike shows. */
-function useLayout(r: R) {
+function useLayout(r: R, X0: number) {
   return useMemo(() => {
     // piecewise time axis: each phase gets its share of the width, so the one-second blackout is visible
     const plot = W - X0 - 30;
@@ -51,18 +52,18 @@ function useLayout(r: R) {
     const events = r.events.map((e) => {
       const n = seen.get(e.t) ?? 0;
       seen.set(e.t, n + 1);
-      return { ...e, x: xOf(e.t) + n * 11 };
+      return { ...e, x: xOf(e.t) + n * 18 };
     });
     const preLast = events.filter((e) => e.t <= r.blackout.t).at(-1)?.x ?? 0;
     const blackX = Math.max(xOf(r.blackout.t), preLast + 14);
     const decX = Math.max(xOf(r.decision.t), blackX + 22);
     const pageX = r.page ? xOf(r.page.t) : null;
     return { xOf, events, blackX, decX, pageX };
-  }, [r]);
+  }, [r, X0]);
 }
 
 /** The patient's trace up to x = upTo. */
-function tracePaths(r: R, L: ReturnType<typeof useLayout>, upTo: number) {
+function tracePaths(r: R, L: ReturnType<typeof useLayout>, upTo: number, X0: number) {
   const revived = r.verdict !== "HOLD";
   const { events, blackX, decX } = L;
   let ink = `M${X0 - 14} ${PATIENT_Y}`;
@@ -86,12 +87,14 @@ function tracePaths(r: R, L: ReturnType<typeof useLayout>, upTo: number) {
   return { ink, alarm, flat, after };
 }
 
-function Lanes({ r, t }: { r: R; t: number }) {
-  const L = useLayout(r);
+function Lanes({ r, t, narrow }: { r: R; t: number; narrow: boolean }) {
+  const X0 = narrow ? X0_NARROW : X0_WIDE;
+  const L = useLayout(r, X0);
   const { blackX, decX, pageX, xOf } = L;
   const cursorX = Math.min(W - 30, xOf(t));
-  const ghost = tracePaths(r, L, W);
-  const live = tracePaths(r, L, cursorX);
+  const ghost = tracePaths(r, L, W, X0);
+  const live = tracePaths(r, L, cursorX, X0);
+  const reverts = L.events.filter((e) => e.kind === "revert" && e.t <= r.blackout.t);
   const decided = t >= r.decision.t;
   const paged = r.page !== null && t >= r.page.t;
   const blocks = r.decision.block - r.blackout.block;
@@ -147,18 +150,24 @@ function Lanes({ r, t }: { r: R; t: number }) {
       <span className={styles.lane} style={{ top: top(PAGER_Y - 8) }}>
         Pager<em>Sepolia</em>
       </span>
+      <span className={styles.scale}>time axis not to scale</span>
       <span className={styles.bracketLabel} style={{ left: pct((blackX + decX) / 2), top: 2 }}>
         +{blocks} block · {secs} s
       </span>
 
       {t >= r.blackout.t && (
-        <span className={styles.callout} style={{ right: `${100 - (blackX / W) * 100}%`, top: top(PATIENT_Y + 10) }}>
+        <span className={styles.callout} style={{ left: pct(blackX), top: top(PATIENT_Y + 10) }}>
           dark · owes {react(r.debt)}
         </span>
       )}
+      {reverts.length > 0 && t >= reverts[0].t && (
+        <span className={styles.revertNote} style={{ left: pct(reverts[0].x), top: top(PATIENT_Y - 34) }}>
+          reverted ×{reverts.length} since funded
+        </span>
+      )}
       {decided && r.verdict !== "HOLD" && (
-        <span className={styles.revived} style={{ left: pct(decX), top: top(PATIENT_Y + 10) }}>
-          back in service · same tx
+        <span className={styles.revived} style={{ left: pct(decX), top: top(PATIENT_Y - 30) }}>
+          {narrow ? "revived" : "back in service · same tx"}
         </span>
       )}
       {decided && <span className={`${styles.node} ${styles[`dot${r.verdict}`]}`} style={{ left: pct(decX), top: top(DEFIB_Y) }} />}
@@ -172,7 +181,7 @@ function Lanes({ r, t }: { r: R; t: number }) {
             animate={{ scale: 1, rotate: 0, opacity: 1 }}
             transition={{ duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}
           >
-            <TriageTag verdict={r.verdict} size="sm" detail={DETAIL[r.verdict](r)} />
+            <TriageTag verdict={r.verdict} size="sm" detail={narrow ? (r.verdict === "HOLD" ? "nothing paid" : `${react(r.paid, 2)} paid`) : DETAIL[r.verdict](r)} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -190,6 +199,17 @@ function Lanes({ r, t }: { r: R; t: number }) {
 
 export function Replay({ replays, now, recorded = false }: { replays: R[]; now: number; recorded?: boolean }) {
   const reduce = useReducedMotion();
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 640px)");
+    const on = () => setNarrow(mq.matches);
+    const id = setTimeout(on, 0);
+    mq.addEventListener("change", on);
+    return () => {
+      clearTimeout(id);
+      mq.removeEventListener("change", on);
+    };
+  }, []);
   const [tab, setTab] = useState(replays[0]?.defibTx ?? "");
   const current = replays.find((r) => r.defibTx === tab) ?? replays[0];
   // server render and first paint show the finished record (with its ghost); playback starts after mount
@@ -223,7 +243,7 @@ export function Replay({ replays, now, recorded = false }: { replays: R[]; now: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, current, reduce]);
 
-  // play once on arrival, then hand over to the HOLD incident once
+  // play once on arrival, then hand over to the FUND incident once
   useEffect(() => {
     if (reduce || !current || recorded) return;
     const id = setTimeout(() => {
@@ -236,11 +256,11 @@ export function Replay({ replays, now, recorded = false }: { replays: R[]; now: 
   useEffect(() => {
     if (playing || reduce || advanced.current || !current || recorded) return;
     if (t < current.end) return;
-    const hold = replays.find((r) => r.verdict === "HOLD");
-    if (!hold || hold.defibTx === current.defibTx) return;
+    const next = replays.find((r) => r.verdict === "FUND");
+    if (!next || next.defibTx === current.defibTx) return;
     const id = setTimeout(() => {
       advanced.current = true;
-      setTab(hold.defibTx);
+      setTab(next.defibTx);
     }, 2500);
     return () => clearTimeout(id);
   }, [playing, t, current, replays, reduce, recorded]);
@@ -290,7 +310,7 @@ export function Replay({ replays, now, recorded = false }: { replays: R[]; now: 
         </Tabs.List>
         {replays.map((r) => (
           <Tabs.Content key={r.defibTx} value={r.defibTx} className={styles.content}>
-            <Lanes r={r} t={r.defibTx === current.defibTx ? t : r.end} />
+            <Lanes r={r} t={r.defibTx === current.defibTx ? t : r.end} narrow={narrow} />
           </Tabs.Content>
         ))}
       </Tabs.Root>
@@ -316,7 +336,8 @@ export function Replay({ replays, now, recorded = false }: { replays: R[]; now: 
         </span>
       </div>
       <p className={styles.footnote}>
-        Three demo patients were drained on purpose: one working, one silent, one broken. The clock is real block time, slowed ×{SLOW}{" "}
+        Three demo patients were drained on purpose: one working, one silent, one broken. A scheduled pinger now pings the working and
+        silent ones every 30 minutes, so they keep running down and Defib keeps deciding. The clock is real block time, slowed ×{SLOW}{" "}
         across the blackout. The time axis is stretched around the blackout, and events in the same second are spaced apart so each one
         shows.
       </p>

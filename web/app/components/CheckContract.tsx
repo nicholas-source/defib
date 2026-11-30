@@ -86,7 +86,7 @@ export function CheckContract({
         Check any contract on Lasna
       </h2>
       <p className={styles.sub}>
-        Paste a reactive contract. Defib replays its last two days of system events, runs the same network it runs on-chain, and asks
+        Paste a reactive contract. Defib replays about the last two days of its system events (~200,000 blocks), runs the same network it runs on-chain, and asks
         Reactive&rsquo;s own MCP server for an independent second opinion.
       </p>
       <form className={styles.form} action={() => run(address)}>
@@ -128,11 +128,11 @@ export function CheckContract({
           ))}
         </div>
       )}
-      {busy && (
+      {(busy || (result && !mcp)) && (
         <ol className={styles.steps} aria-live="polite">
-          <li>Reading ~200,000 Lasna blocks of system events for this contract…</li>
-          <li>Replaying Defib&rsquo;s counters and running the network…</li>
-          <li>Asking Reactive MCP for a second opinion…</li>
+          <li className={busy ? styles.pending : styles.done}>Read ~200,000 Lasna blocks of system events for this contract</li>
+          <li className={busy ? styles.pending : styles.done}>Replay Defib&rsquo;s counters and run the network</li>
+          <li className={mcp ? styles.done : styles.pending}>Ask Reactive MCP for a second opinion</li>
         </ol>
       )}
       {error && <p className={styles.error}>{error}</p>}

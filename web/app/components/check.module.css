@@ -1,4 +1,10 @@
 .wrap {
+  max-width: none;
+}
+
+.sub,
+.form,
+.chips {
   max-width: 64rem;
 }
 
@@ -99,8 +105,29 @@
   gap: 0.2rem;
 }
 
-.steps li::marker {
+.steps {
+  list-style: none;
+  padding-left: 0;
+}
+
+.steps li::before {
+  display: inline-block;
+  width: 1.2rem;
+  font-family: var(--font-mono);
+}
+
+.pending::before {
+  content: "…";
   color: var(--ink-3);
+}
+
+.done {
+  color: var(--ink);
+}
+
+.done::before {
+  content: "✓";
+  color: var(--fund);
 }
 
 .hash {
