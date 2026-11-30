@@ -1,0 +1,50 @@
+{
+  "dataset": {
+    "rows": 361,
+    "contracts": 190,
+    "wasted": 62,
+    "revert_free_rows": 326,
+    "revert_free_wasted": 28
+  },
+  "rule_only_hold_if_reverted": {
+    "FUND": {
+      "wasted": 28,
+      "good": 298
+    },
+    "ESCALATE": {
+      "wasted": 0,
+      "good": 0
+    },
+    "HOLD": {
+      "wasted": 34,
+      "good": 1
+    }
+  },
+  "defib_policy_grouped_cv": {
+    "FUND": {
+      "wasted": 14,
+      "good": 279
+    },
+    "ESCALATE": {
+      "wasted": 14,
+      "good": 19
+    },
+    "HOLD": {
+      "wasted": 34,
+      "good": 1
+    }
+  },
+  "network_auc_grouped_cv_revert_free": 0.7996164908916586,
+  "single_feature_auc_revert_free": {
+    "callbacks": 0.7949424736337488,
+    "prior_blackouts": 0.42641418983700863,
+    "epoch_minutes": 0.274928092042186,
+    "debt_ureact": 0.47962607861936724
+  },
+  "export": {
+    "escalate_at_logit": -108728,
+    "int_vs_float_max_abs_logit_err": 2.9750732103206445e-05,
+    "in_sample_auc": 0.927732502396932
+  },
+  "notes": "Labels: a top-up is wasted if the paid epoch produced no callback and either reverted or went dark again within 6 h. Counts are rows; grouped by contract for CV."
+}
