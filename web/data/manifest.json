@@ -1,0 +1,184 @@
+{
+ "defib": "0x4AD69E17A1ED7e1199F7BA8EBbf17c3d6BCA967a",
+ "defibBlock": 9603491,
+ "pager": "0x3E684DFA2C849CF4385C964004F5F7Dae95E96af",
+ "pagerBlock": 12242560,
+ "pingSource": "0x95AaFd5bF151996E12c84DCb2a01D427AFACb8AC",
+ "destChainId": 11155111,
+ "patients": {
+  "0x92249d88a718bc8bccb1431459f6af1208660929": {
+   "name": "Heartbeat",
+   "run": "first run",
+   "role": "healthy"
+  },
+  "0xb5a42b4d3e170518c810bc400596fbce7f2ff0cd": {
+   "name": "Broken",
+   "run": "first run",
+   "role": "broken"
+  },
+  "0x163d303864e29bd78a91befc4423bd5854d49568": {
+   "name": "Heartbeat",
+   "run": "run t1",
+   "role": "healthy"
+  },
+  "0xb912d40487160912b342a904dffe7cf5a0898337": {
+   "name": "Silent",
+   "run": "run t1",
+   "role": "silent"
+  },
+  "0x8f183894ae907ed7711b50c10c5211edebed1a83": {
+   "name": "Broken",
+   "run": "run t1",
+   "role": "broken"
+  }
+ },
+ "report": {
+  "dataset": {
+   "rows": 361,
+   "contracts": 190,
+   "wasted": 62,
+   "revert_free_rows": 326,
+   "revert_free_wasted": 28
+  },
+  "rule_only_hold_if_reverted": {
+   "FUND": {
+    "wasted": 28,
+    "good": 298
+   },
+   "ESCALATE": {
+    "wasted": 0,
+    "good": 0
+   },
+   "HOLD": {
+    "wasted": 34,
+    "good": 1
+   }
+  },
+  "defib_policy_grouped_cv": {
+   "FUND": {
+    "wasted": 14,
+    "good": 279
+   },
+   "ESCALATE": {
+    "wasted": 14,
+    "good": 19
+   },
+   "HOLD": {
+    "wasted": 34,
+    "good": 1
+   }
+  },
+  "network_auc_grouped_cv_revert_free": 0.7996164908916586,
+  "single_feature_auc_revert_free": {
+   "callbacks": 0.7949424736337488,
+   "prior_blackouts": 0.42641418983700863,
+   "epoch_minutes": 0.274928092042186,
+   "debt_ureact": 0.47962607861936724
+  },
+  "export": {
+   "escalate_at_logit": -108728,
+   "int_vs_float_max_abs_logit_err": 2.9750732103206445e-05,
+   "in_sample_auc": 0.927732502396932
+  },
+  "notes": "Labels: a top-up is wasted if the paid epoch produced no callback and either reverted or went dark again within 6 h. Counts are rows; grouped by contract for CV."
+ },
+ "weights": {
+  "features": [
+   "reverts",
+   "callbacks",
+   "revert_share",
+   "prior_blackouts",
+   "epoch_minutes",
+   "debt_ureact"
+  ],
+  "scale": 1000000,
+  "W1": [
+   [
+    0,
+    430874,
+    0,
+    -413079,
+    -808,
+    57627
+   ],
+   [
+    0,
+    -303235,
+    0,
+    423225,
+    -382354,
+    -51421
+   ],
+   [
+    0,
+    894632,
+    0,
+    446457,
+    112377,
+    389545
+   ],
+   [
+    0,
+    -123341,
+    0,
+    -312973,
+    -155149,
+    -966431
+   ],
+   [
+    0,
+    -399292,
+    0,
+    -81122,
+    11693,
+    945738
+   ],
+   [
+    0,
+    -216461,
+    0,
+    300723,
+    -272051,
+    -36592
+   ],
+   [
+    0,
+    4786,
+    0,
+    -389705,
+    261728,
+    400660
+   ],
+   [
+    0,
+    421272,
+    0,
+    391278,
+    -155299,
+    -1079307
+   ]
+  ],
+  "b1": [
+   -1223198,
+   1254734,
+   -8029270,
+   13875260,
+   -10449137,
+   895940,
+   -6372284,
+   15035740
+  ],
+  "W2": [
+   1174299,
+   1732766,
+   -2106566,
+   1389302,
+   -1358281,
+   1232062,
+   -1278088,
+   -1759036
+  ],
+  "b2": 2132393,
+  "escalate_at": -108728
+ }
+}

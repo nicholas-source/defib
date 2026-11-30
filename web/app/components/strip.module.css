@@ -1,0 +1,124 @@
+.strip {
+  position: relative;
+  margin: 0;
+  height: 72px;
+  border: 1px solid var(--grid-major);
+  border-radius: var(--radius);
+  /* ECG paper: 1 mm minor squares, 5 mm major squares */
+  background-color: #fffafa;
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size:
+    30px 30px,
+    30px 30px,
+    6px 6px,
+    6px 6px;
+  background-position: -1px -1px;
+  overflow: hidden;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.trace,
+.alarm,
+.gap {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.trace {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+
+.alarm {
+  stroke: var(--alarm);
+  stroke-width: 2;
+}
+
+.gap {
+  stroke: var(--ink-3);
+  stroke-width: 1.2;
+}
+
+.shock {
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+.FUND {
+  stroke: var(--fund);
+}
+
+.ESCALATE {
+  stroke: var(--escalate);
+}
+
+.HOLD {
+  stroke: var(--hold);
+}
+
+.flag {
+  position: absolute;
+  top: 3px;
+  transform: translateX(-50%);
+  min-width: 1.05rem;
+  padding: 0 0.2rem;
+  border-radius: 2px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.7rem;
+  line-height: 1.05rem;
+  text-align: center;
+  color: #fff;
+}
+
+.flagFUND {
+  background: var(--fund);
+}
+
+.flagESCALATE {
+  background: var(--escalate);
+  color: var(--ink);
+}
+
+.flagHOLD {
+  background: var(--hold);
+}
+
+.head {
+  position: absolute;
+  top: calc(44px - 3.5px);
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: var(--ink);
+  animation: pulse 1.2s ease-out infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ink) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+
+.now {
+  position: absolute;
+  right: 6px;
+  bottom: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--ink-3);
+}
