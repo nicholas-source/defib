@@ -105,6 +105,7 @@ export function Live() {
                 <RhythmStrip
                   beats={p.beats}
                   dark={p.dark}
+                  now={ward.headTime}
                   label={`${p.name}: ${p.beats.filter((b) => b.kind === "beat").length} callbacks, ${p.beats.filter((b) => b.kind === "revert").length} reverts, ${p.dark ? "dark now" : "alive now"}`}
                 />
                 <div className={styles.verdictCell}>
@@ -159,10 +160,10 @@ export function Live() {
                   <tr key={i.defibTx}>
                     <td data-k="When">{when(i.defibTime)}</td>
                     <td data-k="Patient">
-                      {i.name} <span className={styles.run}>{i.run}</span>
+                      <a href={`/incident/${i.defibTx}`}>{i.name}</a> <span className={styles.run}>{i.run}</span>
                     </td>
                     <td data-k="Decision">
-                      <TriageTag verdict={i.verdict} size="sm" detail={`score ${i.score >= 0 ? "+" : ""}${i.score.toFixed(2)}`} />
+                      <TriageTag verdict={i.verdict} size="sm" detail={i.verdict === "HOLD" ? "rule: reverted" : `score ${i.score >= 0 ? "+" : ""}${i.score.toFixed(2)}`} />
                     </td>
                     <td data-k="Owed" className={`${styles.num} mono`}>
                       {react(i.debt)}
@@ -171,7 +172,7 @@ export function Live() {
                       {react(i.paid)}
                     </td>
                     <td data-k="Decided after" className={`${styles.num} mono`}>
-                      {i.blackoutTime ? `${i.defibTime - i.blackoutTime} s` : "–"}
+                      +{i.defibBlock - i.blackoutBlock} block
                     </td>
                     <td data-k="Paged after" className={`${styles.num} mono`}>
                       {i.page ? `${i.page.time - i.blackoutTime} s` : "not delivered"}
@@ -210,7 +211,7 @@ export function Live() {
           <p className={styles.census}>
             <strong className="mono">{census.contractsDark}</strong> reactive contracts went dark on Lasna in the last day.{" "}
             <strong className="mono">{census.contractsDarkAfterReverting}</strong> of them had been reverting, so a blind top-up would
-            have paid for more reverts. Defib holds those.
+            have paid for more reverts. Defib&rsquo;s first rule would have held them.
           </p>
         ) : (
           <p className={styles.caption}>Counting…</p>

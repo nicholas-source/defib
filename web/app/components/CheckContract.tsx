@@ -1,29 +1,60 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Triage } from "@/lib/triage";
 import { TriageTag } from "./TriageTag";
-import { react } from "@/lib/format";
-import styles from "../page.module.css";
+import { react, short } from "@/lib/format";
+import styles from "./check.module.css";
 
 const SAY: Record<Triage["verdict"], string> = {
   FUND: "Defib would revive it with a full dose.",
-  ESCALATE: "Defib would revive it with a test dose only and flag it to the owner.",
-  HOLD: "Defib would not pay. It reverted since it was last funded, so a top-up buys more reverts.",
+  ESCALATE: "Defib would revive it with a test dose only, and flag it to the owner.",
+  HOLD: "Defib would pay nothing.",
 };
 
-export function CheckContract() {
-  const [address, setAddress] = useState("");
+export type Example = { label: string; address: string };
+
+/** Where the score sits against the escalate threshold. Logit units; the threshold is the network's 90th percentile. */
+function ScoreAxis({ score, threshold }: { score: number; threshold: number }) {
+  const lo = Math.min(-6, score - 0.5);
+  const hi = Math.max(3, score + 0.5);
+  const pos = (v: number) => `${((v - lo) / (hi - lo)) * 100}%`;
+  return (
+    <div className={styles.axis} aria-label={`Score ${score.toFixed(2)}, escalate threshold ${threshold.toFixed(2)}`}>
+      <div className={styles.axisTrack}>
+        <span className={styles.zoneFund} style={{ width: pos(threshold) }} />
+        <span className={styles.threshold} style={{ left: pos(threshold) }} />
+        <span className={styles.marker} style={{ left: pos(score) }} />
+      </div>
+      <div className={styles.axisLabels}>
+        <span>full dose</span>
+        <span style={{ left: pos(threshold) }}>threshold {threshold.toFixed(2)}</span>
+        <span>test dose</span>
+      </div>
+    </div>
+  );
+}
+
+export function CheckContract({
+  initial = "",
+  examples = [],
+  threshold,
+}: {
+  initial?: string;
+  examples?: Example[];
+  threshold: number;
+}) {
+  const [address, setAddress] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Triage | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function run() {
+  async function run(a: string) {
     setBusy(true);
     setError(null);
     setResult(null);
     try {
-      const r = await fetch(`/api/triage?address=${encodeURIComponent(address.trim())}`);
+      const r = await fetch(`/api/triage?address=${encodeURIComponent(a.trim())}`);
       const body = await r.json();
       if (!r.ok) setError(body.error);
       else setResult(body);
@@ -34,22 +65,27 @@ export function CheckContract() {
     }
   }
 
+  // a shared /check?address= link runs once on arrival
+  useEffect(() => {
+    if (!initial) return;
+    const id = setTimeout(() => void run(initial), 0);
+    return () => clearTimeout(id);
+  }, [initial]);
+
   return (
-    <section className={styles.section} aria-labelledby="check-h">
-      <header className={styles.sectionHead}>
-        <h2 id="check-h" className={styles.h2}>
-          Check a contract
-        </h2>
-        <p className={styles.caption}>
-          Paste any reactive contract on Lasna. Defib replays its last ~2 days of system events, runs the same network it runs on-chain,
-          and asks Reactive&rsquo;s MCP server for a second opinion.
-        </p>
-      </header>
-      <form className={styles.form} action={run}>
+    <div className={styles.wrap}>
+      <h2 className={styles.h2} id="check-h">
+        Check any contract on Lasna
+      </h2>
+      <p className={styles.sub}>
+        Paste a reactive contract. Defib replays its last two days of system events, runs the same network it runs on-chain, and asks
+        Reactive&rsquo;s own MCP server for an independent second opinion.
+      </p>
+      <form className={styles.form} action={() => run(address)}>
         <label htmlFor="rc" className="label">
           Reactive contract address
         </label>
-        <div className={styles.formRow}>
+        <div className={styles.row}>
           <input
             id="rc"
             className={`${styles.input} mono`}
@@ -66,15 +102,41 @@ export function CheckContract() {
           </button>
         </div>
       </form>
+      {examples.length > 0 && (
+        <div className={styles.chips}>
+          <span>Try</span>
+          {examples.map((e) => (
+            <button
+              key={e.address}
+              type="button"
+              className={styles.chip}
+              onClick={() => {
+                setAddress(e.address);
+                void run(e.address);
+              }}
+            >
+              {e.label} <span className="mono">{short(e.address)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {busy && <div className={styles.loading}>Reading system events on Lasna and asking Reactive MCP…</div>}
       {error && <p className={styles.error}>{error}</p>}
       {result && (
         <div className={styles.result}>
-          <TriageTag verdict={result.verdict} size="lg" detail={`score ${result.score >= 0 ? "+" : ""}${result.score.toFixed(2)}`} />
-          <div>
-            <p className={styles.resultLead}>
-              {result.dark ? `Dark now, owes ${react(result.debt)} lREACT. ` : `Alive now, ${react(result.reserves)} lREACT in reserve. If it went dark: `}
+          <div className={styles.verdict}>
+            <TriageTag verdict={result.verdict} size="lg" detail={result.dark ? `dark · owes ${react(result.debt)}` : "alive now"} />
+            <p className={styles.say}>
+              {result.dark ? "" : "If it went dark now: "}
               {SAY[result.verdict]}
             </p>
+            {result.verdict === "HOLD" ? (
+              <p className={styles.rule}>
+                Rule: it reverted <strong>{result.reverts}×</strong> since it was last funded. A top-up would pay for more reverts.
+              </p>
+            ) : (
+              <ScoreAxis score={result.score} threshold={threshold} />
+            )}
             <dl className={styles.facts}>
               <div>
                 <dt>Reverts</dt>
@@ -90,20 +152,20 @@ export function CheckContract() {
               </div>
               <div>
                 <dt>Counted since</dt>
-                <dd className="mono">
-                  #{result.epochStart.toLocaleString("en-US")} ({result.epochFrom})
-                </dd>
+                <dd className="mono">#{result.epochStart.toLocaleString("en-US")}</dd>
               </div>
             </dl>
-            <p className={styles.second}>
-              <span className="label">Reactive MCP</span> <span className="mono">{result.mcp.verdict}</span> {result.mcp.summary}
-            </p>
             {result.seenEvents === 0 && (
-              <p className={styles.caption}>No system events for this address in the last ~2 days. Is it a reactive contract on Lasna?</p>
+              <p className={styles.note}>No system events for this address in the last two days. Is it a reactive contract on Lasna?</p>
             )}
           </div>
+          <aside className={styles.second}>
+            <span className="label">Independent second opinion · Reactive MCP</span>
+            <p className={`${styles.mcpVerdict} mono`}>{result.mcp.verdict}</p>
+            <p className={styles.mcpText}>{result.mcp.summary}</p>
+          </aside>
         </div>
       )}
-    </section>
+    </div>
   );
 }

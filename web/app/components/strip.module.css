@@ -96,6 +96,7 @@
 
 .head {
   position: absolute;
+  right: calc(1.2% - 3.5px);
   top: calc(44px - 3.5px);
   width: 7px;
   height: 7px;
@@ -114,11 +115,23 @@
   }
 }
 
-.now {
+.now,
+.quiet {
   position: absolute;
-  right: 6px;
   bottom: 3px;
   font-family: var(--font-mono);
-  font-size: 0.65rem;
-  color: var(--ink-3);
+  font-size: 0.6875rem;
+  color: var(--ink-2);
+  background: #fffafa;
+  padding: 0 3px;
+  line-height: 1.2;
+}
+
+.now {
+  right: 4px;
+}
+
+.quiet {
+  transform: translateX(-50%);
+  white-space: nowrap;
 }

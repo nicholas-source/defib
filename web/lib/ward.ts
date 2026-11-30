@@ -33,6 +33,7 @@ export type Incident = {
   defibBlock: number;
   defibTx: string;
   defibTime: number;
+  features: number[];
   page?: { tx: string; time: number };
 };
 
@@ -147,6 +148,8 @@ export async function loadWard(): Promise<Ward> {
       defibBlock: block,
       defibTx: l.transactionHash,
       defibTime: time,
+      // int256[6] features, stored after score, debt, paid, originTx
+      features: w.slice(4, 10).map((x) => Number(signed(x)) / 1e6),
       page: pages.get(originTx),
     };
   });

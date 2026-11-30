@@ -131,9 +131,9 @@
 }
 
 .note {
-  margin: 1rem 0 0;
-  padding-left: 0.9rem;
-  border-left: 3px solid var(--escalate);
+  margin: 1.25rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
   color: var(--ink-2);
   font-size: 0.9375rem;
   max-width: 78ch;
@@ -518,4 +518,15 @@
   .formRow {
     flex-direction: column;
   }
+}
+
+.pageHead {
+  padding: 2.25rem 0 0.5rem;
+}
+
+.pageTitle {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.5rem);
 }

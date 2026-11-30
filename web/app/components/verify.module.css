@@ -1,0 +1,56 @@
+.wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  max-width: 62rem;
+}
+
+.lead {
+  margin: 0 0 0.25rem;
+  color: var(--ink-2);
+}
+
+.what {
+  font-size: 0.9rem;
+  margin-bottom: 0.3rem;
+}
+
+.cmdRow {
+  display: flex;
+  align-items: stretch;
+  border-radius: 4px;
+  background: var(--ink);
+  overflow: hidden;
+}
+
+.cmd {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.85rem;
+  color: #e9ecef;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0 0.85rem;
+  border: 0;
+  border-left: 1px solid #2c3137;
+  background: transparent;
+  color: #e9ecef;
+  font: 600 0.8rem var(--font-body);
+  cursor: pointer;
+}
+
+.copy:hover {
+  background: #22272d;
+}
+
+.item {
+  min-width: 0;
+}
