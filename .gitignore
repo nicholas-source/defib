@@ -1,0 +1,27 @@
+# secrets and local state
+.env
+.env.*
+!.env.example
+
+# research and strategy (never public)
+internal/
+
+# build output
+node_modules/
+out/
+cache/
+broadcast/*/dry-run/
+.next/
+dist/
+.vercel/
+__pycache__/
+*.pyc
+.venv/
+
+# tool scratch
+.playwright-mcp/
+.DS_Store
+
+# raw chain dumps (rebuild with model/collect.py)
+model/data/*.jsonl
+model/data/*.log

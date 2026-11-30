@@ -1,0 +1,325 @@
+{
+ "escalate_at": -108728,
+ "vectors": [
+  {
+   "a_reverts": 0,
+   "b_callbacks": 0,
+   "c_blackouts": 0,
+   "d_epochBlocks": 15498,
+   "e_debt": "15709700000000000",
+   "f_score": "-3343028"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 5,
+   "c_blackouts": 1,
+   "d_epochBlocks": 27067,
+   "e_debt": "15228600000000000",
+   "f_score": "-3748295"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 0,
+   "c_blackouts": 0,
+   "d_epochBlocks": 5577,
+   "e_debt": "12908000000000000",
+   "f_score": "-2182596"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 0,
+   "c_blackouts": 0,
+   "d_epochBlocks": 2484,
+   "e_debt": "12137100000000000",
+   "f_score": "-1583396"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 1,
+   "c_blackouts": 0,
+   "d_epochBlocks": 35999,
+   "e_debt": "15083700000000000",
+   "f_score": "-3076012"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 8,
+   "c_blackouts": 1,
+   "d_epochBlocks": 358182,
+   "e_debt": "13373700000000000",
+   "f_score": "-5753071"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 1,
+   "c_blackouts": 0,
+   "d_epochBlocks": 1402,
+   "e_debt": "31469800000000000",
+   "f_score": "-3303437"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 11,
+   "c_blackouts": 0,
+   "d_epochBlocks": 1056,
+   "e_debt": "13356900000000000",
+   "f_score": "-2216057"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 27,
+   "c_blackouts": 1,
+   "d_epochBlocks": 2653,
+   "e_debt": "13356900000000000",
+   "f_score": "-6104376"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 0,
+   "c_blackouts": 0,
+   "d_epochBlocks": 1151,
+   "e_debt": "12847800000000000",
+   "f_score": "-1254166"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 0,
+   "c_blackouts": 0,
+   "d_epochBlocks": 750,
+   "e_debt": "12174900000000000",
+   "f_score": "-668286"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 0,
+   "c_blackouts": 0,
+   "d_epochBlocks": 1247,
+   "e_debt": "11636700000000000",
+   "f_score": "-825463"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 8,
+   "c_blackouts": 0,
+   "d_epochBlocks": 724,
+   "e_debt": "13357500000000000",
+   "f_score": "-1464903"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 8,
+   "c_blackouts": 0,
+   "d_epochBlocks": 722,
+   "e_debt": "13357500000000000",
+   "f_score": "-1464903"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 26,
+   "c_blackouts": 1,
+   "d_epochBlocks": 2533,
+   "e_debt": "13357500000000000",
+   "f_score": "-5985805"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 45,
+   "c_blackouts": 0,
+   "d_epochBlocks": 4434,
+   "e_debt": "13357500000000000",
+   "f_score": "-5923649"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 0,
+   "c_blackouts": 0,
+   "d_epochBlocks": 32020,
+   "e_debt": "12137100000000000",
+   "f_score": "-2920965"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 23,
+   "c_blackouts": 0,
+   "d_epochBlocks": 2252,
+   "e_debt": "13357500000000000",
+   "f_score": "-4134135"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 0,
+   "c_blackouts": 0,
+   "d_epochBlocks": 26,
+   "e_debt": "15557100000000000",
+   "f_score": "438381"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 24,
+   "c_blackouts": 0,
+   "d_epochBlocks": 235007,
+   "e_debt": "12694800000000000",
+   "f_score": "-6298111"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 75,
+   "c_blackouts": 0,
+   "d_epochBlocks": 240961,
+   "e_debt": "13922900000000000",
+   "f_score": "-8984147"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 1,
+   "c_blackouts": 0,
+   "d_epochBlocks": 805,
+   "e_debt": "31469800000000000",
+   "f_score": "-3039931"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 41,
+   "c_blackouts": 0,
+   "d_epochBlocks": 50,
+   "e_debt": "12248600000000000",
+   "f_score": "-4653224"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 0,
+   "c_blackouts": 0,
+   "d_epochBlocks": 1070835,
+   "e_debt": "0",
+   "f_score": "-4227152"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 0,
+   "c_blackouts": 0,
+   "d_epochBlocks": 368300,
+   "e_debt": "11244600000000000",
+   "f_score": "-3936008"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 2,
+   "c_blackouts": 0,
+   "d_epochBlocks": 155480,
+   "e_debt": "10851600000000000",
+   "f_score": "-2399805"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 5,
+   "c_blackouts": 0,
+   "d_epochBlocks": 383682,
+   "e_debt": "9626700000000000",
+   "f_score": "-3136780"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 0,
+   "c_blackouts": 0,
+   "d_epochBlocks": 45291,
+   "e_debt": "11419900000000000",
+   "f_score": "-2914738"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 70,
+   "c_blackouts": 0,
+   "d_epochBlocks": 75740,
+   "e_debt": "7637300000000000",
+   "f_score": "-8590764"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 95,
+   "c_blackouts": 1,
+   "d_epochBlocks": 12894,
+   "e_debt": "14216200000000000",
+   "f_score": "-9721685"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 80,
+   "c_blackouts": 2,
+   "d_epochBlocks": 14116,
+   "e_debt": "6464200000000000",
+   "f_score": "-10813455"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 23,
+   "c_blackouts": 3,
+   "d_epochBlocks": 27760,
+   "e_debt": "1253000000000000",
+   "f_score": "-8568997"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 23,
+   "c_blackouts": 4,
+   "d_epochBlocks": 27312,
+   "e_debt": "9768800000000000",
+   "f_score": "-8368111"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 22,
+   "c_blackouts": 5,
+   "d_epochBlocks": 24309,
+   "e_debt": "3676500000000000",
+   "f_score": "-9711101"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 22,
+   "c_blackouts": 6,
+   "d_epochBlocks": 25924,
+   "e_debt": "12701700000000000",
+   "f_score": "-9226738"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 22,
+   "c_blackouts": 7,
+   "d_epochBlocks": 21508,
+   "e_debt": "2318800000000000",
+   "f_score": "-11080188"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 22,
+   "c_blackouts": 8,
+   "d_epochBlocks": 29358,
+   "e_debt": "1709800000000000",
+   "f_score": "-11399781"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 22,
+   "c_blackouts": 9,
+   "d_epochBlocks": 25249,
+   "e_debt": "10749600000000000",
+   "f_score": "-9836963"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 22,
+   "c_blackouts": 10,
+   "d_epochBlocks": 24873,
+   "e_debt": "4671900000000000",
+   "f_score": "-11149100"
+  },
+  {
+   "a_reverts": 0,
+   "b_callbacks": 23,
+   "c_blackouts": 11,
+   "d_epochBlocks": 25343,
+   "e_debt": "466000000000000",
+   "f_score": "-11819539"
+  }
+ ]
+}
