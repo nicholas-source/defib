@@ -5,7 +5,7 @@ const W = 1000;
 const H = 72;
 const BASE = 44;
 const SPIKE = 9;
-const EVENTS_SPAN = 0.82; // events use the first 82% of the strip; the rest is the quiet stretch to "now"
+const EVENTS_SPAN = 0.88; // events use the first 82% of the strip; the rest is the quiet stretch to "now"
 
 type Seg = { d: string; alarm: boolean };
 
@@ -36,7 +36,7 @@ export function RhythmStrip({ beats, dark, now, label }: { beats: Beat[]; dark: 
   }
   const target = W * EVENTS_SPAN - 16;
   const sum = adv.reduce((a, b) => a + b, 0) || 1;
-  const k = Math.max(0.3, Math.min(8, (target - fixed) / sum));
+  const k = Math.max(0.3, Math.min(60, (target - fixed) / sum));
 
   // pass 2: draw
   const segs: Seg[] = [];

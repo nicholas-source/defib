@@ -96,23 +96,15 @@
 }
 
 .sectionHead {
-  display: grid;
-  grid-template-columns: 14rem minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: baseline;
-  border-top: 1px solid var(--rule);
-  padding-top: 0.9rem;
   margin-bottom: 1.1rem;
 }
 
 .h2 {
-  margin: 0;
+  margin: 0 0 0.35rem;
   font-family: var(--font-display);
-  font-stretch: 75%;
   font-weight: 700;
-  font-size: var(--step-1);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.65rem);
+  letter-spacing: -0.01em;
 }
 
 .h3 {
@@ -451,6 +443,10 @@
     align-self: start;
   }
 
+  .wideOnly {
+    display: none !important;
+  }
+
   /* tables become labelled cards */
   .table thead {
     position: absolute;
@@ -464,7 +460,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.35rem 1rem;
-    padding: 0.8rem 0;
+    padding: 0.6rem 0;
     border-bottom: 1px solid var(--rule);
   }
 

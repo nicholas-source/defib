@@ -3,7 +3,6 @@ import { ArrowUpRight } from "lucide-react";
 import styles from "./header.module.css";
 
 export const REPO = "https://github.com/nicholas-source/defib";
-export const VIDEO = "https://github.com/nicholas-source/defib#demo-video";
 
 export function Mark() {
   return (
@@ -24,15 +23,16 @@ export function SiteHeader() {
           <span className={styles.word}>Defib</span>
         </Link>
         <nav className={styles.nav} aria-label="Main">
-          <Link href="/#how">How it works</Link>
+          <Link href="/#how" className={styles.wide}>
+            How it works
+          </Link>
           <Link href="/ward">Ward</Link>
           <Link href="/check">Check</Link>
-          <Link href="/#model">Model</Link>
+          <Link href="/#model" className={styles.wide}>
+            Model
+          </Link>
         </nav>
         <div className={styles.out}>
-          <a href={VIDEO} target="_blank" rel="noreferrer">
-            Video <ArrowUpRight size={14} strokeWidth={1.5} />
-          </a>
           <a href={REPO} target="_blank" rel="noreferrer">
             GitHub <ArrowUpRight size={14} strokeWidth={1.5} />
           </a>

@@ -23,7 +23,7 @@ export type Triage = {
   mcp: { verdict: string; summary: string; ok: boolean };
 };
 
-export async function triage(address: string): Promise<Triage> {
+export async function triage(address: string, withMcp = true): Promise<Triage> {
   const a = address.toLowerCase();
   const head = await blockNumber(LASNA_RPC);
   const from = head - LOOKBACK;
@@ -34,7 +34,7 @@ export async function triage(address: string): Promise<Triage> {
     }),
     getLogs(LASNA_RPC, from, head, { address: SYSTEM, topics: [T0.callbackRequest, null, pad(a)] }),
     ledger(LASNA_RPC, SYSTEM, a),
-    mcpHealth(a),
+    withMcp ? mcpHealth(a) : Promise.resolve({ verdict: "PENDING", summary: "", ok: false }),
   ]);
 
   type Ev = { block: number; idx: number; t0: string; amount: bigint };
@@ -99,7 +99,7 @@ export async function triage(address: string): Promise<Triage> {
 }
 
 /** Second opinion from Reactive's own MCP server (get_rc_health). Read-only, no key. */
-async function mcpHealth(address: string): Promise<Triage["mcp"]> {
+export async function mcpHealth(address: string): Promise<Triage["mcp"]> {
   const url = "https://mcp.rnk.dev/mcp";
   const headers: Record<string, string> = {
     "content-type": "application/json",

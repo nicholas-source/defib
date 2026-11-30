@@ -34,6 +34,11 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+section[id],
+h2[id] {
+  scroll-margin-top: 72px;
+}
+
 body {
   margin: 0;
   background: var(--paper);

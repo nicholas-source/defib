@@ -62,8 +62,12 @@
     gap: 1rem;
   }
 
+  .wide {
+    display: none !important;
+  }
+
   .nav {
-    display: none;
+    gap: 0.9rem;
   }
 
   .out {

@@ -30,8 +30,11 @@ export function replaysFrom(ward: Ward): Replay[] {
     const before = (p?.beats ?? []).filter(
       (b) => (b.kind === "beat" || b.kind === "revert") && b.block <= i.blackoutBlock && b.t >= i.blackoutTime - 60,
     );
+    // beats after the revival, if the patient kept working within a minute of the page
+    const pageT = i.page ? i.page.time : i.defibTime;
+    const after = (p?.beats ?? []).filter((b) => b.kind === "beat" && b.block > i.defibBlock && b.t <= pageT + 60);
     const first = before.length ? Math.min(...before.map((b) => b.t)) : i.blackoutTime;
-    const last = i.page ? i.page.time : i.defibTime;
+    const last = Math.max(pageT, ...after.map((b) => b.t));
     return {
       name: i.name,
       run: i.run,
@@ -45,7 +48,7 @@ export function replaysFrom(ward: Ward): Replay[] {
       blackout: { t: i.blackoutTime, block: i.blackoutBlock, tx: i.blackoutTx },
       decision: { t: i.defibTime, block: i.defibBlock, tx: i.defibTx },
       page: i.page ? { t: i.page.time, tx: i.page.tx } : null,
-      events: before.map((b) => ({ t: b.t, kind: b.kind as ReplayEvent["kind"] })),
+      events: [...before, ...after].map((b) => ({ t: b.t, kind: b.kind as ReplayEvent["kind"] })),
       defibTx: i.defibTx,
     };
   });

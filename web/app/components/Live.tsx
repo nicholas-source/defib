@@ -10,8 +10,8 @@ import styles from "../page.module.css";
 
 const POLL_MS = 8000;
 
-export function Live() {
-  const [ward, setWard] = useState<Ward | null>(null);
+export function Live({ initial = null }: { initial?: Ward | null }) {
+  const [ward, setWard] = useState<Ward | null>(initial);
   const [census, setCensus] = useState<Census | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(0); // ticks after mount: Date.now() must not run during prerender
@@ -73,7 +73,7 @@ export function Live() {
       <section className={styles.section} aria-labelledby="ward-h">
         <header className={styles.sectionHead}>
           <h2 id="ward-h" className={styles.h2}>
-            Ward
+            Patients
           </h2>
           <p className={styles.caption}>
             Each strip is drawn from the patient&rsquo;s system events on Lasna. A spike is a callback, a red dip a revert, a red
@@ -124,7 +124,7 @@ export function Live() {
       <section className={styles.section} aria-labelledby="log-h">
         <header className={styles.sectionHead}>
           <h2 id="log-h" className={styles.h2}>
-            Incident log
+            Decisions
           </h2>
           <p className={styles.caption}>
             Every blackout of an admitted patient, the decision Defib took in the next Lasna block, and the page it sent to Ethereum
@@ -165,16 +165,16 @@ export function Live() {
                     <td data-k="Decision">
                       <TriageTag verdict={i.verdict} size="sm" detail={i.verdict === "HOLD" ? "rule: reverted" : `score ${i.score >= 0 ? "+" : ""}${i.score.toFixed(2)}`} />
                     </td>
-                    <td data-k="Owed" className={`${styles.num} mono`}>
+                    <td data-k="Owed" className={`${styles.num} ${styles.wideOnly} mono`}>
                       {react(i.debt)}
                     </td>
                     <td data-k="Paid" className={`${styles.num} mono`}>
                       {react(i.paid)}
                     </td>
-                    <td data-k="Decided after" className={`${styles.num} mono`}>
+                    <td data-k="Decided after" className={`${styles.num} ${styles.wideOnly} mono`}>
                       +{i.defibBlock - i.blackoutBlock} block
                     </td>
-                    <td data-k="Paged after" className={`${styles.num} mono`}>
+                    <td data-k="Paged after" className={`${styles.num} ${styles.wideOnly} mono`}>
                       {i.page ? `${i.page.time - i.blackoutTime} s` : "not delivered"}
                     </td>
                     <td data-k="Proof">
@@ -203,7 +203,7 @@ export function Live() {
       <section className={styles.section} aria-labelledby="census-h">
         <header className={styles.sectionHead}>
           <h2 id="census-h" className={styles.h2}>
-            Lasna, last 24 hours
+            Lasna, the last 24 hours
           </h2>
           <p className={styles.caption}>Every contract on the testnet, not just Defib&rsquo;s patients. Read from the system contract&rsquo;s events.</p>
         </header>

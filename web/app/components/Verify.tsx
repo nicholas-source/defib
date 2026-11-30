@@ -41,7 +41,7 @@ function CopyButton({ text }: { text: string }) {
 export function Verify() {
   return (
     <div className={styles.wrap}>
-      <p className={styles.lead}>No wallet, no keys, only Foundry&rsquo;s cast. Every number on this page can be re-read from the chain.</p>
+      <p className={styles.lead}>No wallet, no keys, only Foundry&rsquo;s cast. Every on-chain number on this page can be re-read from the chain, and the model numbers reproduce from the repository&rsquo;s model/ folder.</p>
       {CHECKS.map((c) => (
         <div key={c.cmd} className={styles.item}>
           <div className={styles.what}>{c.what}</div>

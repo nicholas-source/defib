@@ -11,6 +11,8 @@ import { CheckContract } from "./components/CheckContract";
 import { Waffle } from "./components/Waffle";
 import { Verify } from "./components/Verify";
 import { REPO } from "./components/SiteHeader";
+import recorded from "@/data/recorded-ward.json";
+import type { Ward } from "@/lib/ward";
 import s from "./landing.module.css";
 
 const EXAMPLES = [
@@ -139,7 +141,7 @@ export default function Page() {
               </div>
             </div>
             <div className={s.replayCol}>
-              <Suspense fallback={<div className={s.replaySkeleton} aria-label="Loading the latest recorded incident" />}>
+              <Suspense fallback={<Replay replays={replaysFrom(recorded as unknown as Ward)} now={0} recorded />}>
                 <HeroLive />
               </Suspense>
             </div>
@@ -149,7 +151,7 @@ export default function Page() {
 
       <section className={s.section} id="problem">
         <div className={s.wrap}>
-          <h2 className={s.h2}>Yesterday on Lasna</h2>
+          <h2 className={s.h2}>Lasna, the last 24 hours</h2>
           <Suspense fallback={<p className={s.caption}>Counting blackouts on Lasna…</p>}>
             <Problem />
           </Suspense>

@@ -2,7 +2,7 @@
 
 **When a reactive contract runs out of REACT, Defib decides in the next block whether reviving it is worth the money.**
 
-[Live dashboard](https://defib-reactive.vercel.app) · [Demo video](#demo-video) · [Proof](#proof-nothing-here-is-a-mockup) · [How it decides](#how-defib-decides) · [Run it](#run-it) · [Limits](#limits)
+[Live site](https://defib-reactive.vercel.app) · [Ward](https://defib-reactive.vercel.app/ward) · [Check a contract](https://defib-reactive.vercel.app/check) · [Proof](#proof-nothing-here-is-a-mockup) · [How it decides](#how-defib-decides) · [Run it](#run-it) · [Limits](#limits)
 
 ![Defib dashboard: rhythm strips for each watched reactive contract, with FUND, ESCALATE and HOLD tags](docs/cover.png)
 
@@ -47,9 +47,9 @@ One run with three demo patients that behave differently, so each produces a dif
 | Silent | Reacts but never produces a callback | [0x4a8f…](https://sepolia.etherscan.io/tx/0x4a8f61e635a9ef1b396094d9c8fc0d46ca59aa4e87878447f753b016591038fd) | [block 9604503](https://lasna.reactscan.net/tx/0xf20b47b3dd00a2176285a33cf3619f9f3f3e37a6be1b8a0d13fae13d0a251a34) | [**ESCALATE**, block 9604504](https://lasna.reactscan.net/tx/0xd9e07579c49af5b1f52d6e2e69e07c33debf2a92b29d78f04a47df1b18d4e6d1) | [0xe697…](https://sepolia.etherscan.io/tx/0xe6979d591a21d489723bbdb3bec1fe02e55b0a336ae558e75b3eabf05395f14d) | 0.0552 lREACT |
 | Heartbeat | Sends a heartbeat callback per ping | [0x1ee0…](https://sepolia.etherscan.io/tx/0x1ee029072e57f9f3187bfc2b68dcc45647e7a75b3fa4282b5420871ea6d89867) | [block 9604514](https://lasna.reactscan.net/tx/0x41ae8e4a335718622da4f463329b22963ec227e811831d38028108eae19320bb) | [**FUND**, block 9604515](https://lasna.reactscan.net/tx/0xa8207b966eb35dff32c2d72737c997e0df73bf7e80b42fa0416f2aef84173763) | [0x6ac1…](https://sepolia.etherscan.io/tx/0x6ac114a4228eeebb261e911dbeba08de40a2164428598bbd1dd90fc7a3062859) | 0.2076 lREACT |
 
-**Measured latency.** From blackout to decision: 1 s, every time (next Lasna block, 6 of 6 incidents). From blackout to page on Sepolia: 12 s, one Sepolia block (4 of 4 delivered pages). In the FUND and ESCALATE transactions, the system contract's `WhitelistContract` event fires inside Defib's own reactive transaction, so the patient is back in service before the block closes.
+**Measured latency.** Every decision so far landed in the block after the blackout: +1 block, 9 of 9 incidents, 1 to 2 seconds. From blackout to page on Sepolia: 12 s, one Sepolia block, for every page delivered after the gas fix. In the FUND and ESCALATE transactions, the system contract's `WhitelistContract` event fires inside Defib's own reactive transaction, so the patient is back in service before the block closes.
 
-Every incident is also on the [dashboard](https://defib-reactive.vercel.app), with links to each transaction. Raw receipts for all of them are saved in [`docs/evidence/`](docs/evidence/), in case the testnets reset.
+Every incident is also on the [ward](https://defib-reactive.vercel.app/ward), and each one has its own trace page (for example the [FUND decision above](https://defib-reactive.vercel.app/incident/0xa8207b966eb35dff32c2d72737c997e0df73bf7e80b42fa0416f2aef84173763)) showing the six inputs the network saw and its score against the threshold. Raw receipts for all of them are saved in [`docs/evidence/`](docs/evidence/), in case the testnets reset.
 
 ### Verify without trusting this README
 
@@ -75,10 +75,6 @@ The test suite runs from a clean clone, with no keys and no network:
 git clone --recursive https://github.com/nicholas-source/defib && cd defib/contracts
 forge test   # 21 tests, including bit-exact parity between the Solidity network and the Python model
 ```
-
-## Demo video
-
-Under three minutes, recorded from the live dashboard and live testnet transactions. Link in the submission; the file is attached to the [latest release](https://github.com/nicholas-source/defib/releases).
 
 ## How Defib decides
 
@@ -120,7 +116,7 @@ Reproduce it: `python model/collect.py lasna model/data/lasna.jsonl 5261000`, th
 
 ## Check any contract
 
-The dashboard's **Check a contract** form does the same for any reactive contract on Lasna, including ones Defib doesn't watch:
+The site's [**Check a contract**](https://defib-reactive.vercel.app/check) page does the same for any reactive contract on Lasna, including ones Defib doesn't watch:
 - It replays the contract's last ~2 days of system events.
 - It runs the same integer network in TypeScript ([`web/lib/model.ts`](web/lib/model.ts)).
 - It asks [Reactive MCP](https://dev.reactive.network/reactive-mcp)'s `get_rc_health` for a second opinion.
@@ -163,7 +159,7 @@ Testnet lREACT comes from Reactive's faucet: send Sepolia ETH to `0x9b9BB25f1A81
 |---|---|
 | [`contracts/`](contracts/) | Foundry project: `Defib`, `DefibPager`, the generated `DefibModel`, demo patients, 21 tests |
 | [`model/`](model/) | Data collection, labelling, training, Solidity export, parity vectors |
-| [`web/`](web/) | Next.js dashboard, deployed at [defib-reactive.vercel.app](https://defib-reactive.vercel.app) |
+| [`web/`](web/) | Next.js site: landing with an incident replay, `/ward`, `/check`, `/incident/[tx]`. Deployed from `main` to [defib-reactive.vercel.app](https://defib-reactive.vercel.app) |
 | [`scripts/`](scripts/) | Deploy, demo trio, timeline inspector, dashboard manifest |
 | [`deployments/`](deployments/) | Every address and setup transaction |
 | [`docs/evidence/`](docs/evidence/) | Raw receipts and a dashboard snapshot |

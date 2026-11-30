@@ -132,6 +132,8 @@
 }
 
 .quiet {
+  top: 3px;
+  bottom: auto;
   transform: translateX(-50%);
   white-space: nowrap;
 }

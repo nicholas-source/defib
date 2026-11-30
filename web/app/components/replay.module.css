@@ -113,7 +113,7 @@
 .stage {
   position: relative;
   width: 100%;
-  height: 228px;
+  height: 250px;
   border: 1px solid var(--grid-major);
   border-radius: 4px;
   background-color: #fffafa;
@@ -224,7 +224,9 @@
 .lane {
   position: absolute;
   left: 8px;
-  font: 600 0.68rem var(--font-display);
+  display: grid;
+  line-height: 1.15;
+  font: 700 0.75rem var(--font-display);
   font-stretch: 75%;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -235,14 +237,15 @@
   font-style: normal;
   font-weight: 500;
   color: var(--ink-2);
-  margin-left: 0.25rem;
 }
 
 .callout,
-.pageLabel {
+.pageLabel,
+.revived,
+.bracketLabel {
   position: absolute;
   transform: translateX(4px);
-  font: 500 0.68rem var(--font-mono);
+  font: 500 0.75rem var(--font-mono);
   color: var(--alarm);
   background: #fffafa;
   padding: 0 3px;
@@ -259,17 +262,6 @@
   transform-origin: left center;
   margin-left: 8px;
   pointer-events: none;
-}
-
-.clock {
-  position: absolute;
-  right: 8px;
-  top: 6px;
-  font: 500 0.75rem var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-  background: #fffafa;
-  padding: 0 4px;
 }
 
 .facts {
@@ -306,6 +298,65 @@
 
 @media (max-width: 640px) {
   .stage {
-    height: 210px;
+    height: 236px;
   }
+}
+
+.callout {
+  transform: translateX(-4px);
+}
+
+.revived {
+  color: var(--fund);
+  transform: translateX(6px);
+}
+
+.bracketLabel {
+  transform: translateX(-50%);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.bracket {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.ghost {
+  opacity: 0.3;
+}
+
+.clock {
+  font: 500 0.78rem var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  margin-right: 0.4rem;
+  align-self: center;
+}
+
+.clock b {
+  color: var(--alarm);
+  font-weight: 600;
+}
+
+.clock i {
+  font-style: normal;
+  color: var(--ink-3);
+}
+
+.tabVerdict {
+  font: 700 0.68rem var(--font-display);
+  letter-spacing: 0.06em;
+  opacity: 0.7;
+}
+
+.tabBtn[data-state="active"] .swatch {
+  box-shadow: 0 0 0 1.5px #fff;
+}
+
+.footnote {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  color: var(--ink-3);
 }

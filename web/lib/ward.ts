@@ -17,7 +17,7 @@ import {
   words,
 } from "./chain";
 
-export type Beat = { block: number; t: number; kind: "beat" | "revert" | "dark" | "revived" | "verdict"; verdict?: Verdict };
+export type Beat = { block: number; i?: number; t: number; kind: "beat" | "revert" | "dark" | "revived" | "verdict"; verdict?: Verdict };
 
 export type Incident = {
   patient: string;
@@ -117,11 +117,11 @@ export async function loadWard(): Promise<Ward> {
     if (l.topics[0] === T0.blacklist) blackoutByTx.set(l.transactionHash.toLowerCase(), { block, time: t });
     if (block < windowStart) continue;
     const kind = l.topics[0] === T0.blacklist ? "dark" : l.topics[0] === T0.whitelist ? "revived" : "revert";
-    beats.get(who)?.push({ block, t, kind });
+    beats.get(who)?.push({ block, i: parseInt(l.logIndex, 16), t, kind });
   }
   for (const l of cbReqs) {
     const who = topicAddr(l.topics[2]);
-    beats.get(who)?.push({ block: parseInt(l.blockNumber, 16), t: tsOf(l), kind: "beat" });
+    beats.get(who)?.push({ block: parseInt(l.blockNumber, 16), i: parseInt(l.logIndex, 16), t: tsOf(l), kind: "beat" });
   }
 
   const incidents: Incident[] = incidentLogs.map((l) => {
@@ -133,7 +133,7 @@ export async function loadWard(): Promise<Ward> {
     const block = parseInt(l.blockNumber, 16);
     const time = tsOf(l);
     const meta = KNOWN[who] ?? { name: short(who), run: "", role: "" };
-    if (block >= windowStart) beats.get(who)?.push({ block, t: time, kind: "verdict", verdict: v });
+    if (block >= windowStart) beats.get(who)?.push({ block, i: 1e6, t: time, kind: "verdict", verdict: v });
     return {
       patient: who,
       name: meta.name,
@@ -157,7 +157,8 @@ export async function loadWard(): Promise<Ward> {
 
   const patients: PatientView[] = addrs.map((a, i) => {
     const meta = KNOWN[a] ?? { name: short(a), run: "", role: "" };
-    const list = (beats.get(a) ?? []).sort((x, y) => x.block - y.block);
+    // order of events inside a block matters: callbacks, then the blackout, then Defib's decision
+    const list = (beats.get(a) ?? []).sort((x, y) => x.block - y.block || (x.i ?? 0) - (y.i ?? 0));
     return {
       address: a,
       ...meta,

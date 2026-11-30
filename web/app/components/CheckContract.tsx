@@ -15,7 +15,7 @@ const SAY: Record<Triage["verdict"], string> = {
 export type Example = { label: string; address: string };
 
 /** Where the score sits against the escalate threshold. Logit units; the threshold is the network's 90th percentile. */
-function ScoreAxis({ score, threshold }: { score: number; threshold: number }) {
+export function ScoreAxis({ score, threshold }: { score: number; threshold: number }) {
   const lo = Math.min(-6, score - 0.5);
   const hi = Math.max(3, score + 0.5);
   const pos = (v: number) => `${((v - lo) / (hi - lo)) * 100}%`;
@@ -48,13 +48,21 @@ export function CheckContract({
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Triage | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [mcp, setMcp] = useState<Triage["mcp"] | null>(null);
 
   async function run(a: string) {
+    const addr = a.trim();
     setBusy(true);
     setError(null);
     setResult(null);
+    setMcp(null);
+    // the second opinion is slower; ask for it in parallel and show Defib's own verdict as soon as it is ready
+    fetch(`/api/mcp?address=${encodeURIComponent(addr)}`)
+      .then((r) => r.json())
+      .then((m) => setMcp(m.error ? { verdict: "UNAVAILABLE", summary: m.error, ok: false } : m))
+      .catch(() => setMcp({ verdict: "UNAVAILABLE", summary: "Reactive MCP did not answer.", ok: false }));
     try {
-      const r = await fetch(`/api/triage?address=${encodeURIComponent(a.trim())}`);
+      const r = await fetch(`/api/triage?mcp=0&address=${encodeURIComponent(addr)}`);
       const body = await r.json();
       if (!r.ok) setError(body.error);
       else setResult(body);
@@ -115,12 +123,18 @@ export function CheckContract({
                 void run(e.address);
               }}
             >
-              {e.label} <span className="mono">{short(e.address)}</span>
+              <span>{e.label}</span> <span className={`mono ${styles.hash}`}>{short(e.address)}</span>
             </button>
           ))}
         </div>
       )}
-      {busy && <div className={styles.loading}>Reading system events on Lasna and asking Reactive MCP…</div>}
+      {busy && (
+        <ol className={styles.steps} aria-live="polite">
+          <li>Reading ~200,000 Lasna blocks of system events for this contract…</li>
+          <li>Replaying Defib&rsquo;s counters and running the network…</li>
+          <li>Asking Reactive MCP for a second opinion…</li>
+        </ol>
+      )}
       {error && <p className={styles.error}>{error}</p>}
       {result && (
         <div className={styles.result}>
@@ -161,8 +175,14 @@ export function CheckContract({
           </div>
           <aside className={styles.second}>
             <span className="label">Independent second opinion · Reactive MCP</span>
-            <p className={`${styles.mcpVerdict} mono`}>{result.mcp.verdict}</p>
-            <p className={styles.mcpText}>{result.mcp.summary}</p>
+            {mcp ? (
+              <>
+                <p className={`${styles.mcpVerdict} mono`}>{mcp.verdict}</p>
+                <p className={styles.mcpText}>{mcp.summary}</p>
+              </>
+            ) : (
+              <p className={styles.mcpText}>Asking mcp.rnk.dev (get_rc_health)…</p>
+            )}
           </aside>
         </div>
       )}
