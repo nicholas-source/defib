@@ -37,7 +37,7 @@ contract Defib is AbstractReactive {
     uint256 internal constant REVERTED_T0 = 0xe2ec81387b5c5afbb48878517c28d6f4edf6cb496a562e787d18ea8fca1da316;
     uint256 internal constant CALLBACK_REQUEST_T0 = 0xef94dbc611c4b95bf4b8ba34b413972180c2faf26fbb480befacedd83e07b133;
 
-    uint64 internal constant PAGER_GAS = 300_000;
+    uint64 internal constant PAGER_GAS = 700_000; // callback proxies keep ~200k of this for their own accounting
     uint256 internal constant TEST_DOSE_DIVISOR = 4;
 
     address public immutable owner;

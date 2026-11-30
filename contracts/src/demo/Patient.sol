@@ -13,7 +13,7 @@ import { IPayer } from "@reactive/src/interfaces/IPayer.sol";
 ///   broken:  react() reverts on every ping, the way a bad deploy does; each revert is still charged
 contract Patient is AbstractReactive {
     uint256 internal constant PING_T0 = uint256(keccak256("Ping(address,uint256)"));
-    uint64 internal constant GAS = 200_000;
+    uint64 internal constant GAS = 400_000;
 
     error Broken(uint256 n);
 

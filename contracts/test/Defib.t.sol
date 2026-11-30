@@ -103,7 +103,7 @@ contract DefibTest is Test {
         SystemMock.Cb memory c = sys.cb(0);
         assertEq(c.chainId, 84532);
         assertEq(c.recipient, pager);
-        assertEq(c.gasLimit, 300_000);
+        assertEq(c.gasLimit, 700_000);
     }
 
     function test_silentPatientGetsOnlyATestDose() public {
@@ -222,13 +222,20 @@ contract DefibPagerTest is Test {
     }
 
     function test_recordsIncidentFromProxy() public {
+        vm.expectEmit(true, true, true, true, address(pager));
+        emit DefibPager.Paged(0, address(0xBEEF), DefibPager.Verdict.Hold, 5, 7, 0, 99);
         vm.prank(address(proxy));
         pager.onIncident(defib, address(0xBEEF), 2, 5, 7, 0, 99);
         assertEq(pager.count(), 1);
-        (address p, DefibPager.Verdict v, , , , uint256 o, ) = pager.incidents(0);
-        assertEq(p, address(0xBEEF));
-        assertEq(uint8(v), 2);
-        assertEq(o, 99);
+        assertEq(pager.lastOrigin(address(0xBEEF)), 99);
+    }
+
+    function test_incidentWritesAtMostTwoSlots() public {
+        vm.record();
+        vm.prank(address(proxy));
+        pager.onIncident(defib, address(0xBEEF), 0, 0, 0, 0, 1);
+        (, bytes32[] memory writes) = vm.accesses(address(pager));
+        assertLe(writes.length, 2);
     }
 
     function test_isIdempotent() public {
