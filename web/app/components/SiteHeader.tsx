@@ -1,8 +1,6 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import styles from "./header.module.css";
 
-export const REPO = "https://github.com/nicholas-source/defib";
 
 export function Mark() {
   return (
@@ -32,11 +30,7 @@ export function SiteHeader() {
             Model
           </Link>
         </nav>
-        <div className={styles.out}>
-          <a href={REPO} target="_blank" rel="noreferrer">
-            GitHub <ArrowUpRight size={14} strokeWidth={1.5} />
-          </a>
-        </div>
+
       </div>
     </header>
   );

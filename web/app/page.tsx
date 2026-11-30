@@ -10,7 +10,6 @@ import { TriageTag } from "./components/TriageTag";
 import { CheckContract } from "./components/CheckContract";
 import { Waffle } from "./components/Waffle";
 import { Verify } from "./components/Verify";
-import { REPO } from "./components/SiteHeader";
 import recorded from "@/data/recorded-ward.json";
 import type { Ward } from "@/lib/ward";
 import s from "./landing.module.css";
@@ -244,7 +243,7 @@ export default function Page() {
             <a className="mono" href={SEPOLIA_ADDR(manifest.pager)} target="_blank" rel="noreferrer">{manifest.pager}</a> on Ethereum Sepolia
           </p>
           <p>
-            <a href={REPO} target="_blank" rel="noreferrer">Source, tests and training data</a> · Testnet only · Not audited
+            Testnet only · Not audited
           </p>
         </div>
       </footer>
