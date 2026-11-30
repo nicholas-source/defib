@@ -34,7 +34,7 @@ export function SiteHeader() {
           </Link>
         </nav>
         <a href={VIDEO} target="_blank" rel="noreferrer" className={styles.video}>
-          Watch the 2:42 demo <ArrowUpRight size={14} strokeWidth={1.5} />
+          <span className={styles.wide}>Watch the 2:42 </span>demo <ArrowUpRight size={14} strokeWidth={1.5} />
         </a>
       </div>
     </header>
