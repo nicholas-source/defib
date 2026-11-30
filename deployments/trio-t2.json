@@ -1,0 +1,9 @@
+{
+  "healthy": "0x640097F462738D3B50f065A4357Da67Fd8e1e98F",
+  "silent": "0x2dc46202aB8847a860263d91b057d50b36bd66fa",
+  "broken": "0x759a46B14605D83Fbd0Dd028f7eFDC35585042B0",
+  "sink": "0xb912d40487160912B342A904DFfE7cF5A0898337",
+  "admit_healthy": "0xe6e6075221a5914a3b0fa12ead2f7fc15e46d6166ecd04f7d5ece315b09f17ab",
+  "admit_silent": "0x798f6c0b3ac9ed01cd3fbbcb58c0e25eec26d1751129505ab74f35a206abefe3",
+  "admit_broken": "0x513b4d5164d03df977e01efd957d2265f445fb95ab027ddb2d021ceebee08e5f"
+}

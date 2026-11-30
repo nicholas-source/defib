@@ -57,6 +57,7 @@ for p in healthy silent broken; do
   fi
 done
 
+if [ "$PINGS" = "0" ]; then echo "admitted; not pinging (PINGS=0)"; cat "$OUT"; exit 0; fi
 echo "pinging each patient $PINGS times from Ethereum Sepolia"
 for p in broken silent healthy; do
   put "ping_$p" "$(tx "$PING" "pingMany(address,uint256)" "$(g "$OUT" $p)" "$PINGS" --rpc-url $DEST_RPC)"

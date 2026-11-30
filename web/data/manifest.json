@@ -30,6 +30,21 @@
    "name": "Broken",
    "run": "run t1",
    "role": "broken"
+  },
+  "0x640097f462738d3b50f065a4357da67fd8e1e98f": {
+   "name": "Heartbeat",
+   "run": "run t2",
+   "role": "healthy"
+  },
+  "0x2dc46202ab8847a860263d91b057d50b36bd66fa": {
+   "name": "Silent",
+   "run": "run t2",
+   "role": "silent"
+  },
+  "0x759a46b14605d83fbd0dd028f7efdc35585042b0": {
+   "name": "Broken",
+   "run": "run t2",
+   "role": "broken"
   }
  },
  "report": {
