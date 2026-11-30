@@ -1,0 +1,42 @@
+name: Pinger
+
+# Keeps Defib's demo patients doing real work, so the ward shows live heartbeats, blackouts and
+# decisions through judging instead of a frozen record. Every 30 minutes it sends one ping on
+# Ethereum Sepolia to the Heartbeat and Silent patients of run t2. Their reactions run on Reactive
+# Lasna; when their reserves run out, Defib decides on its own. This job never touches Defib.
+#
+# The key is a dedicated wallet that only holds a little Sepolia ETH, stored as an encrypted
+# repository secret. It is never printed, and workflows from forks cannot read it.
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: pinger
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    if: github.repository == 'nicholas-source/defib'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RPC: https://ethereum-sepolia-rpc.publicnode.com
+      PING_SOURCE: "0x95AaFd5bF151996E12c84DCb2a01D427AFACb8AC"
+      HEARTBEAT: "0x640097F462738D3B50f065A4357Da67Fd8e1e98F"
+      SILENT: "0x2dc46202aB8847a860263d91b057d50b36bd66fa"
+    steps:
+      - uses: foundry-rs/foundry-toolchain@v1
+      - name: Ping the Heartbeat patient
+        env:
+          KEY: ${{ secrets.PINGER_PRIVATE_KEY }}
+        run: cast send "$PING_SOURCE" "ping(address)" "$HEARTBEAT" --private-key "$KEY" --rpc-url "$RPC" --json | jq -r '"heartbeat ping " + .status + " " + .transactionHash'
+      - name: Ping the Silent patient
+        env:
+          KEY: ${{ secrets.PINGER_PRIVATE_KEY }}
+        run: cast send "$PING_SOURCE" "ping(address)" "$SILENT" --private-key "$KEY" --rpc-url "$RPC" --json | jq -r '"silent ping " + .status + " " + .transactionHash'

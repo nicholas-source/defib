@@ -24,7 +24,13 @@ const ORDER: Verdict[] = ["FUND", "ESCALATE", "HOLD"];
 /** The latest run's incidents as replayable timelines, built only from recorded chain events. */
 export function replaysFrom(ward: Ward): Replay[] {
   const latestRun = ward.incidents[0]?.run;
-  const incidents = ward.incidents.filter((i) => i.run === latestRun && i.blackoutTime > 0);
+  // incidents are newest first; keep each patient's most recent one from the latest run
+  const seen = new Set<string>();
+  const incidents = ward.incidents.filter((i) => {
+    if (i.run !== latestRun || i.blackoutTime <= 0 || seen.has(i.patient)) return false;
+    seen.add(i.patient);
+    return true;
+  });
   const out = incidents.map((i) => {
     const p = ward.patients.find((x) => x.address === i.patient);
     const before = (p?.beats ?? []).filter(
