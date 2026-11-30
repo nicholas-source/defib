@@ -2,7 +2,7 @@
 
 **When a reactive contract runs out of REACT, Defib decides in the next block whether reviving it is worth the money.**
 
-[Live site](https://defib-reactive.vercel.app) · [Ward](https://defib-reactive.vercel.app/ward) · [Check a contract](https://defib-reactive.vercel.app/check) · [Proof](#proof-nothing-here-is-a-mockup) · [How it decides](#how-defib-decides) · [Run it](#run-it) · [Limits](#limits)
+[Live site](https://defib-reactive.vercel.app) · [Demo video (2:42)](https://youtu.be/A69T9Uf_2kc) · [Ward](https://defib-reactive.vercel.app/ward) · [Check a contract](https://defib-reactive.vercel.app/check) · [Proof](#proof-nothing-here-is-a-mockup) · [How it decides](#how-defib-decides) · [Run it](#run-it) · [Limits](#limits)
 
 ![Defib dashboard: rhythm strips for each watched reactive contract, with FUND, ESCALATE and HOLD tags](docs/cover.png)
 

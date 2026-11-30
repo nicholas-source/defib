@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+
+export const VIDEO = "https://youtu.be/A69T9Uf_2kc";
 import styles from "./header.module.css";
 
 
@@ -30,7 +33,9 @@ export function SiteHeader() {
             Model
           </Link>
         </nav>
-
+        <a href={VIDEO} target="_blank" rel="noreferrer" className={styles.video}>
+          Watch the 2:42 demo <ArrowUpRight size={14} strokeWidth={1.5} />
+        </a>
       </div>
     </header>
   );

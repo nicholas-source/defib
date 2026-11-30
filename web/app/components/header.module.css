@@ -53,8 +53,19 @@
   color: var(--ink);
 }
 
-.out {
+.video {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.video:hover {
+  color: var(--focus);
 }
 
 @media (max-width: 760px) {
