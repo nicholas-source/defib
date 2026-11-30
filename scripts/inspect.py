@@ -46,10 +46,14 @@ def logs(frm, to, address=None, topics=None):
 
 def main():
     d = json.load(open(sys.argv[1]))
+    if "Defib" not in d:
+        d["Defib"] = json.load(open("deployments/sepolia.json"))["Defib"]
     back = int(sys.argv[2]) if len(sys.argv) > 2 else 3600
     head = int(rpc("eth_blockNumber", []), 16)
     frm = head - back
-    patients = {k: v.lower() for k, v in d.items() if k.startswith("Patient") and not k.endswith("_tx") and k != "PatientSink"}
+    skip = {"Defib", "DefibPager", "PingSource", "PatientSink", "sink"}
+    patients = {k: v.lower() for k, v in d.items()
+                if isinstance(v, str) and len(v) == 42 and k not in skip and not k.startswith("DefibPager")}
     rows = []
     for name, addr in patients.items():
         for t0, ev in T.items():
