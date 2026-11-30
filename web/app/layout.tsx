@@ -7,6 +7,7 @@ const body = Public_Sans({ subsets: ["latin"], variable: "--font-body" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://defib-reactive.vercel.app"),
   title: "Defib · on call for reactive contracts",
   description:
     "Defib watches reactive contracts on Reactive Network and decides, in the block after one goes dark, whether reviving it is worth the money.",
