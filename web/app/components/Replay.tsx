@@ -87,7 +87,8 @@ function tracePaths(r: R, L: ReturnType<typeof useLayout>, upTo: number, X0: num
   return { ink, alarm, flat, after };
 }
 
-function Lanes({ r, t, narrow }: { r: R; t: number; narrow: boolean }) {
+/** One incident on three lanes at time t. Exported so the same drawing can be rendered frame by frame elsewhere. */
+export function Lanes({ r, t, narrow, still = false }: { r: R; t: number; narrow: boolean; still?: boolean }) {
   const X0 = narrow ? X0_NARROW : X0_WIDE;
   const L = useLayout(r, X0);
   const { blackX, decX, pageX, xOf } = L;
@@ -171,8 +172,13 @@ function Lanes({ r, t, narrow }: { r: R; t: number; narrow: boolean }) {
         </span>
       )}
       {decided && <span className={`${styles.node} ${styles[`dot${r.verdict}`]}`} style={{ left: pct(decX), top: top(DEFIB_Y) }} />}
+      {still && decided && (
+        <div className={styles.tag} style={{ left: pct(decX), top: top(DEFIB_Y + 8) }}>
+          <TriageTag verdict={r.verdict} size="sm" detail={narrow ? (r.verdict === "HOLD" ? "nothing paid" : `${react(r.paid, 2)} paid`) : DETAIL[r.verdict](r)} />
+        </div>
+      )}
       <AnimatePresence>
-        {decided && (
+        {!still && decided && (
           <motion.div
             key="tag"
             className={styles.tag}
