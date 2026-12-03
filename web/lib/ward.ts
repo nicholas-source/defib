@@ -67,7 +67,8 @@ const WINDOW = 6 * 3600; // rhythm strips cover the last ~6 h of Lasna blocks
 
 export async function loadWard(): Promise<Ward> {
   const head = await blockNumber(LASNA_RPC);
-  const from = Math.max(manifest.defibBlock, head - 200_000);
+  // every decision since Defib was deployed; patient events below use a shorter window
+  const from = manifest.defibBlock;
   const defibLogs = await getLogs(LASNA_RPC, from, head, { address: manifest.defib });
 
   const admitted = new Map<string, number>();
@@ -126,6 +127,16 @@ export async function loadWard(): Promise<Ward> {
     beats.get(who)?.push({ block: parseInt(l.blockNumber, 16), i: parseInt(l.logIndex, 16), t: tsOf(l), kind: "beat" });
   }
 
+  // A blackout older than the event window is found from its own receipt: the decision records its tx hash.
+  await Promise.all(
+    incidentLogs.map(async (l) => {
+      const originTx = "0x" + words(l.data)[3].toString(16).padStart(64, "0");
+      if (blackoutByTx.has(originTx)) return;
+      const hit = await blackoutFromReceipt(originTx);
+      if (hit) blackoutByTx.set(originTx, hit);
+    }),
+  );
+
   const incidents: Incident[] = incidentLogs.map((l) => {
     const who = topicAddr(l.topics[1]);
     const v = VERDICTS[Number(BigInt(l.topics[2]))] ?? "HOLD";
@@ -183,6 +194,22 @@ export async function loadWard(): Promise<Ward> {
     patients,
     incidents,
   };
+}
+
+const receiptCache = new Map<string, { block: number; time: number }>();
+async function blackoutFromReceipt(tx: string) {
+  const cached = receiptCache.get(tx);
+  if (cached) return cached;
+  try {
+    const r = await rpc<{ blockNumber: string } | null>(LASNA_RPC, "eth_getTransactionReceipt", [tx]);
+    if (!r) return null;
+    const block = parseInt(r.blockNumber, 16);
+    const hit = { block, time: await blockTime(LASNA_RPC, block) };
+    receiptCache.set(tx, hit);
+    return hit;
+  } catch {
+    return null;
+  }
 }
 
 /** The most recent ping the scheduled pinger sent on Ethereum Sepolia (last ~2 hours). */

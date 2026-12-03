@@ -28,12 +28,20 @@ async function safe<T>(f: () => Promise<T>): Promise<T | null> {
   }
 }
 
+/** The recorded trio (one of each decision, with full events), led by a live incident when one is under 10 minutes old. */
+function heroReplays(ward: Ward) {
+  const recordedTrio = replaysFrom(recorded as unknown as Ward);
+  const fresh = replaysFrom(ward).filter((r) => ward.headTime - r.decision.t < 600 && r.events.length > 0);
+  const seen = new Set(recordedTrio.map((r) => r.defibTx));
+  return [...fresh.filter((r) => !seen.has(r.defibTx)).slice(0, 1), ...recordedTrio];
+}
+
 async function HeroLive() {
   const ward = await safe(wardSnapshot);
   if (!ward) return <p className={s.down}>Lasna RPC did not answer. The replay will be back on the next refresh.</p>;
   return (
     <>
-      <Replay replays={replaysFrom(ward)} now={ward.headTime} />
+      <Replay replays={heroReplays(ward)} now={ward.headTime} />
       <p className={s.status}>
         <span className={s.dot} aria-hidden="true" /> Lasna <span className="mono">#{ward.head.toLocaleString("en-US")}</span> ·{" "}
         <span className="mono">{react(ward.defib.balance, 2)}</span> lREACT on hand · <span className="mono">{ward.incidents.length}</span> decisions,
